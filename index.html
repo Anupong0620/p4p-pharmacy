@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจัดการ P4P กลุ่มงานเภสัชกรรม — รพ.ชาติตระการ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- SheetJS for robust Excel (.xlsx/.xls) reading & ExcelJS for styled .xlsx export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
+</head>
+<body>
+  <!-- Top Navigation (hidden when printing) -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="logo-bg" x1="2" y1="2" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10B981"/>
+                <stop offset="52%" stop-color="#0D9488"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </linearGradient>
+              <linearGradient id="logo-gloss" x1="22" y1="2" x2="22" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="logo-pill" x1="25" y1="22" x2="39" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE047"/>
+                <stop offset="50%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#F97316"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="40" height="40" rx="12" fill="url(#logo-bg)"/>
+            <path d="M14 2H30C36.6274 2 42 7.37258 42 14V18C34 22 10 22 2 18V14C2 7.37258 7.37258 2 14 2Z" fill="url(#logo-gloss)"/>
+            <rect x="16.5" y="9.5" width="7" height="21" rx="2.4" fill="#FFFFFF"/>
+            <rect x="9.5" y="16.5" width="21" height="7" rx="2.4" fill="#FFFFFF"/>
+            <g transform="rotate(-38 31 30)">
+              <rect x="24" y="26.5" width="14" height="7" rx="3.5" fill="url(#logo-pill)" stroke="#FFFFFF" stroke-width="1.6"/>
+              <path d="M31 26.5H34.5C36.433 26.5 38 28.067 38 30C38 31.933 36.433 33.5 34.5 33.5H31V26.5Z" fill="#FB7185" fill-opacity="0.92"/>
+            </g>
+            <circle cx="33.5" cy="11.5" r="2.1" fill="#A7F3D0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">P4P เภสัชกรรม</div>
+          <div class="brand-sub">กลุ่มงานเภสัชกรรม โรงพยาบาลชาติตระการ</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="import" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+          <span>นำเข้า / ลงข้อมูล</span>
+        </button>
+        <button class="nav-tab" data-tab="documents" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>ใบข้อมูล</span>
+        </button>
+        <button class="nav-tab" data-tab="settings" role="tab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>ตั้งค่า</span>
+        </button>
+        </nav>
+
+        <button type="button" id="btn-theme-toggle" class="theme-toggle" title="สลับโหมดมืด / โหมดสว่าง" aria-label="สลับโหมดมืดหรือโหมดสว่าง">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <span id="theme-toggle-label">โหมดมืด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: Import / Manual Entry / Raw Excel Template -->
+    <section id="tab-import" class="tab-panel active no-print">
+      <div class="card card-main">
+        <div class="card-top-bar">
+          <div class="card-heading-block">
+            <h2>จัดการข้อมูลภาระงาน</h2>
+            <p class="muted">นำเข้าจากไฟล์ตารางกลุ่มงาน กรอกข้อมูลเอง หรือสร้างแบบฟอร์มเปล่าสำหรับลงข้อมูลดิบ</p>
+          </div>
+
+          <div class="card-subtabs" role="group" aria-label="เลือกวิธีลงข้อมูล">
+            <button type="button" class="subtab-btn active" id="btn-batch-mode-file" data-batch-mode="file" aria-pressed="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+              <span>นำเข้าไฟล์ Excel / CSV</span>
+            </button>
+            <button type="button" class="subtab-btn" id="btn-batch-mode-manual" data-batch-mode="manual" aria-pressed="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>ลงข้อมูลเอง (หลายเดือน / มีแต่คะแนน)</span>
+            </button>
+            <button type="button" class="subtab-btn" id="btn-batch-mode-template" data-batch-mode="template" aria-pressed="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+              <span>ส่งออกฟอร์มลงข้อมูลดิบ (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="batch-file-panel">
+          <div class="import-dropzone" id="import-dropzone">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <div class="dropzone-title">วางไฟล์ Excel (.xlsx) หรือ CSV ที่นี่</div>
+            <div class="dropzone-sub">รองรับตารางรวมภาระงานเภสัชกร และ จพ.เภสัชกรรม รอบ 3–4 เดือน</div>
+            <div class="dropzone-actions">
+              <label class="btn btn-primary">
+                เลือกไฟล์จากเครื่อง
+                <input type="file" id="input-import-excel" accept=".xlsx,.csv" hidden />
+              </label>
+              <button type="button" id="btn-jump-template" class="btn btn-outline">สร้างแบบฟอร์มเปล่า (.xlsx)</button>
+            </div>
+            <div id="import-filename" class="muted" style="margin-top: 10px;"></div>
+          </div>
+
+          <div id="import-controls" class="import-controls" style="display: none;">
+            <div class="form-row three-col">
+              <div class="field">
+                <label for="imp-sheet">เลือกชีตข้อมูล (งวด 3–4 เดือน)</label>
+                <select id="imp-sheet"></select>
+              </div>
+              <div class="field">
+                <label for="imp-person">เลือกชื่อผู้ปฏิบัติงาน</label>
+                <select id="imp-person"></select>
+              </div>
+              <div class="field">
+                <label for="imp-default-comp">ค่าตอบแทนทุกเดือน (บาท)</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="number" id="imp-default-comp" value="2200" step="any" style="flex:1;" />
+                  <button type="button" id="btn-apply-comp-all" class="btn btn-outline btn-sm">ใช้ทุกเดือน</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row three-col" style="margin-top: 10px;">
+              <div class="field">
+                <label for="imp-fullname">ชื่อ-สกุล บนหัวเอกสาร</label>
+                <input type="text" id="imp-fullname" />
+              </div>
+              <div class="field">
+                <label for="imp-position">ตำแหน่ง</label>
+                <input type="text" id="imp-position" />
+              </div>
+              <div class="field">
+                <label for="imp-minscore">คะแนนประกันขั้นต่ำ</label>
+                <input type="number" id="imp-minscore" step="1" />
+              </div>
+            </div>
+
+            <div class="import-options-bar">
+              <label class="checkbox-label">
+                <input type="checkbox" id="imp-round-qty" checked />
+                ปัดเศษจำนวนใบสั่งยา (OPD/IPD) เป็นจำนวนเต็มเหมือนแบบฟอร์มเดิม
+              </label>
+              <span id="imp-detected-badge" class="badge">พบ 0 เดือน</span>
+            </div>
+
+            <div class="table-wrap" style="margin-top: 12px;">
+              <table class="data-table import-table">
+                <thead>
+                  <tr>
+                    <th>เดือน / ปี พ.ศ.</th>
+                    <th>OPD (ใบสั่งยา)</th>
+                    <th>IPD (ใบสั่งยา)</th>
+                    <th>น้ำหนัก</th>
+                    <th>คะแนนรวม</th>
+                    <th style="width:110px;">วันทำการ *</th>
+                    <th style="width:100px;">วันลา *</th>
+                    <th style="width:120px;">ค่าตอบแทน *</th>
+                  </tr>
+                </thead>
+                <tbody id="import-preview-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="form-actions" style="margin-top: 16px; justify-content: space-between; align-items: center;">
+              <span class="muted">* กรอกหรือปรับเฉพาะ 3 ช่องนี้ (วันทำการ / วันลา / ค่าตอบแทน)</span>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" id="btn-confirm-import" class="btn btn-primary">นำเข้าทั้งหมดเข้าสู่ระบบ</button>
+                <button type="button" id="btn-confirm-import-and-packet" class="btn btn-secondary">นำเข้า &amp; ไปหน้าพิมพ์ครบชุดทันที</button>
+              </div>
+            </div>
+
+            <!-- Raw Source File Preview -->
+            <details id="raw-preview-box" class="raw-preview-box" open>
+              <summary>ตัวอย่างข้อมูลจากไฟล์ต้นฉบับ (เทียบตัวเลขได้ทันที — ไฮไลต์คอลัมน์คนที่เลือก)</summary>
+              <div id="raw-sheet-preview" class="table-wrap raw-table-wrap"></div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Manual Multi-Month Entry Panel -->
+        <div id="batch-manual-panel" class="manual-batch-panel" style="display: none;">
+          <div class="manual-toolbar">
+            <div class="mode-switcher compact" role="group" aria-label="เลือกรูปแบบข้อมูลที่กรอก">
+              <button type="button" class="mode-pill active" id="btn-manual-type-score" data-manual-type="score" aria-pressed="true">มีแต่คะแนน (กรอกคะแนน OPD / IPD)</button>
+              <button type="button" class="mode-pill" id="btn-manual-type-qty" data-manual-type="qty" aria-pressed="false">มีจำนวนใบสั่งยา (กรอกผลงาน OPD / IPD)</button>
+            </div>
+            <div class="manual-gen-group">
+              <label for="man-start-month" class="muted" style="font-weight:600;">สร้างชุดเดือนเริ่มจาก:</label>
+              <select id="man-start-month" class="compact-input"></select>
+              <input type="number" id="man-start-year" class="compact-input year-input" min="2560" max="2600" />
+              <button type="button" id="btn-man-gen-4" class="btn btn-outline btn-sm">สร้าง 4 เดือน</button>
+              <button type="button" id="btn-man-add-row" class="btn btn-ghost btn-sm">+ เพิ่ม 1 เดือน</button>
+            </div>
+          </div>
+
+          <div class="form-row three-col" style="margin-top: 12px;">
+            <div class="field">
+              <label for="man-fullname">ชื่อ-สกุล บนหัวเอกสาร</label>
+              <input type="text" id="man-fullname" />
+            </div>
+            <div class="field">
+              <label for="man-position">ตำแหน่ง</label>
+              <input type="text" id="man-position" />
+            </div>
+            <div class="field">
+              <label for="man-minscore">คะแนนประกันขั้นต่ำ</label>
+              <input type="number" id="man-minscore" step="1" min="0" />
+            </div>
+          </div>
+
+          <div class="form-row three-col" style="margin-top: 10px;">
+            <div class="field">
+              <label for="man-weight">น้ำหนัก (แสดงบนแบบฟอร์ม)</label>
+              <input type="number" id="man-weight" step="0.001" min="0" />
+            </div>
+            <div class="field">
+              <label for="man-default-comp">ค่าตอบแทนทุกเดือน (บาท)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="number" id="man-default-comp" step="any" min="0" style="flex:1;" />
+                <button type="button" id="btn-man-apply-comp-all" class="btn btn-outline btn-sm">ใช้ทุกเดือน</button>
+              </div>
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <div style="display:flex;justify-content:flex-end;align-items:center;height:100%;">
+                <span id="man-count-badge" class="badge">0 เดือน</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="man-score-hint" class="info-banner" style="margin-top: 12px;">
+            โหมด <strong>มีแต่คะแนน</strong>: กรอกเฉพาะคะแนน OPD และ IPD ได้เลย — ช่อง "ผลงาน (ใบสั่งยา)" ในใบรายเดือนและใบสรุปจะแสดงเป็น <strong>"-"</strong> และใช้คะแนนรวมตามที่กรอกโดยตรง
+          </div>
+
+          <div class="table-wrap" style="margin-top: 12px;">
+            <table class="data-table import-table manual-table">
+              <thead>
+                <tr>
+                  <th style="min-width:190px;">เดือน / ปี พ.ศ.</th>
+                  <th id="man-col-opd">คะแนน OPD *</th>
+                  <th id="man-col-ipd">คะแนน IPD *</th>
+                  <th style="width:110px;">คะแนนรวม</th>
+                  <th style="width:105px;">วันทำการ *</th>
+                  <th style="width:95px;">วันลา *</th>
+                  <th style="width:115px;">ค่าตอบแทน *</th>
+                  <th style="width:54px;">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="manual-batch-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="form-actions" style="margin-top: 16px; justify-content: space-between; align-items: center;">
+            <span class="muted">* ระบบคำนวณวันทำการ (จันทร์–ศุกร์) ให้อัตโนมัติเมื่อเลือกเดือน สามารถแก้ไขเองได้</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="btn-confirm-manual" class="btn btn-primary">บันทึกทั้งหมดเข้าสู่ระบบ</button>
+              <button type="button" id="btn-confirm-manual-and-packet" class="btn btn-secondary">บันทึก &amp; ไปหน้าพิมพ์ครบชุดทันที</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Raw Data Excel Template Builder Panel -->
+        <div id="batch-template-panel" class="manual-batch-panel" style="display: none;">
+          <div class="manual-toolbar">
+            <div class="mode-switcher compact" role="group" aria-label="เลือกกลุ่มบุคลากรสำหรับแบบฟอร์ม">
+              <button type="button" class="mode-pill active" id="btn-tpl-preset-pharm" data-tpl-preset="pharm" aria-pressed="true">เภสัชกร (ขั้นต่ำ 1,440)</button>
+              <button type="button" class="mode-pill" id="btn-tpl-preset-tech" data-tpl-preset="tech" aria-pressed="false">จพ.เภสัชกรรม (ขั้นต่ำ 960)</button>
+            </div>
+            <div class="mode-switcher compact" role="group" aria-label="เลือกวิธีกรอกข้อมูลในไฟล์ Excel">
+              <button type="button" class="mode-pill active" id="btn-tpl-calc-ratio" data-tpl-calc="ratio" aria-pressed="true">กรอก "ผลงานรวม" แบ่งสัดส่วนอัตโนมัติ</button>
+              <button type="button" class="mode-pill" id="btn-tpl-calc-direct" data-tpl-calc="direct" aria-pressed="false">กรอก "ผลงาน" รายคนเอง</button>
+            </div>
+          </div>
+
+          <div class="form-row three-col" style="margin-top: 12px;">
+            <div class="field">
+              <label for="tpl-start-month">เริ่มจากเดือน</label>
+              <select id="tpl-start-month"></select>
+            </div>
+            <div class="field">
+              <label for="tpl-start-year">ปี พ.ศ.</label>
+              <input type="number" id="tpl-start-year" min="2560" max="2600" />
+            </div>
+            <div class="field">
+              <label for="tpl-month-count">จำนวนเดือน</label>
+              <input type="number" id="tpl-month-count" min="1" max="12" value="4" />
+            </div>
+          </div>
+
+          <div class="form-row three-col" style="margin-top: 10px;">
+            <div class="field">
+              <label for="tpl-position">ตำแหน่ง (แสดงบนหัวตาราง)</label>
+              <input type="text" id="tpl-position" />
+            </div>
+            <div class="field">
+              <label for="tpl-minscore">คะแนนประกันขั้นต่ำ</label>
+              <input type="number" id="tpl-minscore" step="1" min="0" />
+            </div>
+            <div class="field">
+              <label for="tpl-sheet-name">ชื่อชีตข้อมูล</label>
+              <input type="text" id="tpl-sheet-name" value="ข้อมูลงวด" />
+            </div>
+          </div>
+
+          <div class="form-row three-col" style="margin-top: 10px;">
+            <div class="field">
+              <label for="tpl-weight-opd">น้ำหนัก OPD</label>
+              <input type="number" id="tpl-weight-opd" step="0.001" min="0" />
+            </div>
+            <div class="field">
+              <label for="tpl-weight-ipd">น้ำหนัก IPD</label>
+              <input type="number" id="tpl-weight-ipd" step="0.001" min="0" />
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;height:100%;flex-wrap:wrap;">
+                <span id="tpl-ratio-summary" class="badge">สัดส่วน OPD: 0 | IPD: 0</span>
+                <button type="button" id="btn-tpl-add-staff" class="btn btn-outline btn-sm">+ เพิ่มบุคลากร</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tpl-hint-box" class="info-banner" style="margin-top: 12px;">
+            ไฟล์ Excel ที่ส่งออกจะมี <strong>Sheet 1 (เกณฑ์คะแนน)</strong> และ <strong>ชีตข้อมูลดิบ</strong> พร้อมสูตรคำนวณอัตโนมัติ (ช่องสีเหลืองอ่อนคือช่องกรอกข้อมูลดิบ) — เมื่อกรอกเสร็จแล้วนำกลับมาอัปโหลดในโหมด <strong>"นำเข้าจากไฟล์ Excel / CSV"</strong> ได้ทันที
+          </div>
+
+          <div class="table-wrap" style="margin-top: 12px;">
+            <table class="data-table import-table manual-table">
+              <thead>
+                <tr>
+                  <th style="width:46px;">ลำดับ</th>
+                  <th>ชื่อ-สกุลเต็ม (แสดงใน Sheet 1)</th>
+                  <th>ชื่อหัวตาราง (แสดงในชีตข้อมูล)</th>
+                  <th class="tpl-ratio-col" style="width:115px;">สัดส่วน OPD</th>
+                  <th class="tpl-ratio-col" style="width:115px;">สัดส่วน IPD</th>
+                  <th style="width:54px;">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="tpl-staff-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="form-actions" style="margin-top: 16px; justify-content: space-between; align-items: center;">
+            <span class="muted">* ปรับรายชื่อหรือสัดส่วนในตารางได้ตามจริงก่อนดาวน์โหลด</span>
+            <button type="button" id="btn-export-raw-template" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>ดาวน์โหลดแบบฟอร์ม Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Saved Months History (Collapsible) -->
+        <details id="saved-months-box" class="raw-preview-box" style="margin-top: 20px;">
+          <summary>ข้อมูลรายเดือนที่บันทึกไว้ในระบบ (<span id="records-count">0 เดือน</span>) — ดูใบเดือน / แก้ไข / ลบ</summary>
+          <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+            <button type="button" id="btn-clear-all-records" class="btn btn-danger-outline btn-sm">ล้างข้อมูลรายเดือนทั้งหมด</button>
+          </div>
+          <div class="table-wrap" style="margin-top: 8px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>เดือน / ปี</th>
+                  <th class="num">OPD</th>
+                  <th class="num">IPD</th>
+                  <th class="num">คะแนนรวม</th>
+                  <th class="num">ปฏิบัติงาน</th>
+                  <th class="num">ค่าตอบแทน</th>
+                  <th class="actions-col">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 2: Documents (Packet, Sheet 1, Monthly, Summary) -->
+    <section id="tab-documents" class="tab-panel">
+      <div class="doc-subbar no-print">
+        <div class="mode-switcher" role="tablist" aria-label="เลือกประเภทเอกสาร">
+          <button type="button" class="mode-pill active" data-doc-view="packet" aria-selected="true">พิมพ์ครบชุด</button>
+          <button type="button" class="mode-pill" data-doc-view="criteria" aria-selected="false">Sheet 1 (เกณฑ์คะแนน)</button>
+          <button type="button" class="mode-pill" data-doc-view="monthly" aria-selected="false">ใบแต่ละเดือน</button>
+          <button type="button" class="mode-pill" data-doc-view="summary" aria-selected="false">ใบสรุป (แนบชุดที่ 1)</button>
+        </div>
+
+        <div id="scale-bar" class="scale-bar inline-scale-bar">
+          <div class="scale-bar-left">
+            <span class="scale-label">ขนาดเอกสาร:</span>
+            <input type="range" id="doc-scale-range" min="50" max="115" step="1" value="65" />
+            <input type="number" id="doc-scale-num" min="50" max="115" step="1" value="65" class="scale-num-input" />
+            <span>%</span>
+          </div>
+          <div class="scale-presets">
+            <button type="button" class="btn btn-ghost btn-sm scale-preset" data-scale="65">65%</button>
+            <button type="button" class="btn btn-ghost btn-sm scale-preset" data-scale="75">75%</button>
+            <button type="button" class="btn btn-ghost btn-sm scale-preset" data-scale="85">85%</button>
+            <button type="button" class="btn btn-ghost btn-sm scale-preset" data-scale="100">100%</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doc Sub-View: Full Packet Print -->
+      <div id="doc-view-packet" class="doc-view-panel active">
+        <div class="toolbar no-print">
+          <div class="toolbar-group wrap">
+            <label for="pkt-from">ตั้งแต่เดือน:</label>
+            <select id="pkt-from"></select>
+            <label for="pkt-to">ถึงเดือน:</label>
+            <select id="pkt-to"></select>
+            <label class="checkbox-label" style="margin-left:8px;">
+              <input type="checkbox" id="pkt-include-sheet1" checked />
+              รวม Sheet 1 (เกณฑ์คะแนน)
+            </label>
+            <button type="button" id="btn-pkt-latest4" class="btn btn-ghost btn-sm">4 เดือนล่าสุด</button>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btn-export-packet-xlsx" class="btn btn-outline">Export Excel ครบชุด (.xlsx)</button>
+            <button type="button" id="btn-print-packet" class="btn btn-primary">พิมพ์ / Save PDF ครบชุด (A4 แนวนอน)</button>
+          </div>
+        </div>
+
+        <div id="packet-container" class="packet-stack"></div>
+      </div>
+
+      <!-- Doc Sub-View: Sheet 1 (Criteria) -->
+      <div id="doc-view-criteria" class="doc-view-panel">
+        <div class="toolbar no-print">
+          <div class="toolbar-group">
+            <span style="font-weight:700;">Sheet 1: เกณฑ์การคิดคะแนนของเภสัชกร</span>
+            <span class="muted">(ปรับรายชื่อบุคลากรได้ในแท็บ "ตั้งค่า")</span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btn-export-criteria-xlsx" class="btn btn-outline">Export Excel (.xlsx แนวนอน)</button>
+            <button type="button" id="btn-print-criteria" class="btn btn-primary">พิมพ์ / Save PDF (A4 แนวนอน)</button>
+          </div>
+        </div>
+
+        <div id="criteria-sheet-container" class="a4-page landscape"></div>
+      </div>
+
+      <!-- Doc Sub-View: Monthly Report Sheet -->
+      <div id="doc-view-monthly" class="doc-view-panel">
+        <div class="toolbar no-print">
+          <div class="toolbar-group">
+            <label for="select-monthly">เลือกเดือน:</label>
+            <select id="select-monthly"></select>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btn-export-monthly-xlsx" class="btn btn-outline">Export Excel (.xlsx แนวนอน)</button>
+            <button type="button" id="btn-print-monthly" class="btn btn-primary">พิมพ์ / Save PDF (A4 แนวนอน)</button>
+          </div>
+        </div>
+
+        <div id="monthly-sheet-container" class="a4-page landscape"></div>
+      </div>
+
+      <!-- Doc Sub-View: Multi-Month Summary (Attachment 1) -->
+      <div id="doc-view-summary" class="doc-view-panel">
+        <div class="toolbar no-print">
+          <div class="toolbar-group wrap">
+            <label for="sum-from">ตั้งแต่เดือน:</label>
+            <select id="sum-from"></select>
+            <label for="sum-to">ถึงเดือน:</label>
+            <select id="sum-to"></select>
+            <button type="button" id="btn-sum-all" class="btn btn-ghost btn-sm">เลือกทั้งหมด</button>
+            <button type="button" id="btn-sum-latest4" class="btn btn-ghost btn-sm">4 เดือนล่าสุด</button>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btn-export-summary-xlsx" class="btn btn-outline">Export Excel (.xlsx แนวนอน)</button>
+            <button type="button" id="btn-print-summary" class="btn btn-primary">พิมพ์ / Save PDF (A4 แนวนอน)</button>
+          </div>
+        </div>
+
+        <div id="summary-sheet-container" class="a4-page landscape"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Settings & Backup -->
+    <section id="tab-settings" class="tab-panel no-print">
+      <div class="grid-settings">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>ข้อมูลผู้ปฏิบัติงาน &amp; ผู้ลงนาม</h2>
+              <p class="muted">ใช้แสดงในหัวเอกสารและช่องเซ็นชื่อทั้งใบรายเดือนและใบสรุป</p>
+            </div>
+          </div>
+
+          <form id="settings-form" class="form-grid">
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="s-hospital">ชื่อโรงพยาบาล</label>
+                <input type="text" id="s-hospital" required />
+              </div>
+              <div class="field">
+                <label for="s-dept">กลุ่มงาน</label>
+                <input type="text" id="s-dept" required />
+              </div>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="s-name">ชื่อ-สกุล ผู้ปฏิบัติงาน</label>
+                <input type="text" id="s-name" required />
+              </div>
+              <div class="field">
+                <label for="s-position">ตำแหน่งเริ่มต้น</label>
+                <input type="text" id="s-position" required />
+              </div>
+            </div>
+
+            <div class="section-divider">ค่าเริ่มต้นรายเดือน</div>
+
+            <div class="form-row three-col">
+              <div class="field">
+                <label for="s-min-score">คะแนนประกันขั้นต่ำ</label>
+                <input type="number" id="s-min-score" step="1" required />
+              </div>
+              <div class="field">
+                <label for="s-weight">น้ำหนักเริ่มต้น</label>
+                <input type="number" id="s-weight" step="0.001" required />
+              </div>
+              <div class="field">
+                <label for="s-comp">ค่าตอบแทนเริ่มต้น (บาท)</label>
+                <input type="number" id="s-comp" step="any" required />
+              </div>
+            </div>
+
+            <div class="section-divider">ผู้ลงนามในใบแต่ละเดือน</div>
+
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="s-head-name">หัวหน้ากลุ่มงาน (ผู้รับรอง)</label>
+                <input type="text" id="s-head-name" required />
+              </div>
+              <div class="field">
+                <label for="s-head-pos">ตำแหน่งหัวหน้ากลุ่มงาน</label>
+                <input type="text" id="s-head-pos" required />
+              </div>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="s-fin-name">ผู้ตรวจสอบ (การเงินและบัญชี)</label>
+                <input type="text" id="s-fin-name" required />
+              </div>
+              <div class="field">
+                <label for="s-fin-pos">ตำแหน่งผู้ตรวจสอบ (การเงินฯ)</label>
+                <input type="text" id="s-fin-pos" required />
+              </div>
+            </div>
+
+            <div class="section-divider">ผู้ลงนามในใบสรุป (เอกสารแนบชุดที่ 1)</div>
+
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="s-sum-checker-name">ผู้ตรวจสอบ 1 (ใบสรุป)</label>
+                <input type="text" id="s-sum-checker-name" required />
+              </div>
+              <div class="field">
+                <label for="s-sum-checker-pos">ตำแหน่งผู้ตรวจสอบ 1</label>
+                <input type="text" id="s-sum-checker-pos" required />
+              </div>
+            </div>
+
+            <div class="section-divider">รายชื่อเภสัชกรใน Sheet 1 (เกณฑ์การคิดคะแนน)</div>
+            <div class="field">
+              <label for="s-pharmacists">รายชื่อเภสัชกร (บรรทัดละ 1 คน)</label>
+              <textarea id="s-pharmacists" rows="4"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">บันทึกการตั้งค่า</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>สำรองข้อมูล &amp; รีเซ็ต</h2>
+              <p class="muted">ข้อมูลถูกบันทึกอัตโนมัติในเบราว์เซอร์ (localStorage)</p>
+            </div>
+          </div>
+
+          <div class="backup-actions">
+            <button type="button" id="btn-export-json" class="btn btn-outline">ดาวน์โหลดไฟล์สำรอง (.json)</button>
+            <label class="btn btn-outline file-btn">
+              นำเข้าไฟล์สำรอง (.json)
+              <input type="file" id="input-import-json" accept=".json" hidden />
+            </label>
+            <hr />
+            <button type="button" id="btn-reset-seed" class="btn btn-danger-outline">ล้างข้อมูลทั้งหมด &amp; รีเซ็ตการตั้งค่าเริ่มต้น</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast no-print" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
