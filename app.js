@@ -1248,6 +1248,7 @@ function addSummaryWorksheet(wb, list) {
   const metaCell = ws.getCell(3, 1);
   metaCell.value = `ชื่อ-สกุล ${s.latestName}  ตำแหน่ง ${s.latestPos}  กลุ่มงาน ${settings.department}`;
   metaCell.font = { ...CORDIA_16 };
+  metaCell.alignment = { horizontal: "left", vertical: "middle" };
 
   ws.getRow(4).height = 24;
   headerRow.forEach((h, idx) => {
