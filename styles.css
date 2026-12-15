@@ -756,7 +756,7 @@ body {
   line-height: 1.25;
 }
 
-@media (max-width: 1180px) {
+@media screen and (max-width: 1180px) {
   .a4-page,
   .a4-page.landscape {
     width: 100%;
@@ -1327,18 +1327,20 @@ body {
   transform: translateY(0);
 }
 
-/* Print Rules — Standard A4 Landscape (true 65% proportions, no browser zoom quirks) */
+/* Print Rules — Standard A4 Landscape matching screen preview (14mm 16mm) */
 @page {
   size: A4 landscape;
-  margin: 16mm 18mm;
+  margin: 14mm 16mm;
 }
 
 @media print {
   html,
   body {
-    background: #fff;
-    margin: 0;
-    padding: 0;
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
   }
 
   .no-print {
@@ -1346,23 +1348,45 @@ body {
   }
 
   .container {
-    margin: 0;
-    padding: 0;
-    max-width: none;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
   }
 
   .a4-page,
   .a4-page.landscape {
-    border: none;
-    box-shadow: none;
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    min-height: auto;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  .doc-table,
+  .comp-layout-table,
+  .criteria-table {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .doc-table.summary-table th,
+  .doc-table.summary-table td {
+    overflow-wrap: break-word;
+  }
+
+  .sig-grid,
+  .doc-footer-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .packet-stack {
-    display: block;
+    display: block !important;
+    width: 100% !important;
     gap: 0;
   }
 
